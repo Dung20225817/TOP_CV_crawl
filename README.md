@@ -1,25 +1,86 @@
-<div align="center">
+# TOP_CV_crawl
 
-# IT Job TopCV Crawler
+Crawler va pipeline xu ly du lieu viec lam IT tu TopCV.
 
-</div>
+## Chuc nang
 
-# Overview
-- This repo crawls data about IT jobs from [TopCV.vn (IT Jobs category)](https://www.topcv.vn/tim-viec-lam-it-phan-mem-c10026?salary=0&exp=0&company_field=0&sort=up_top&page)
-- Data can be crawled from a specific webpage or consecutive webpages
-# Requirements:
-- requests
-- beautifulsoup4
-# How to run
-## Custom run
-- In bash shell, type `python3 crawler.py a b`, where `a`, `b` are the index of webpage
-- This command will crawl data from consecutive webpages from page `a` to page `b`
-## Default Run
-- Use `run.sh` to start crawling
-- This bash scipt will execute simultaneously 14 thread
-- Each thread crawl data from 10 consecutive pages (1-9,10-19,20-29,...) and save to file naming `recruit_a_b.json` (so there are 14 files after all)
-# Result
-Data is stored in this [repo](https://github.com/tienlonghungson/BigData-HDFS-Spark-Elasticsearch-Kibana)
-# Author:
-- [tienlonghungson](https://github.com/tienlonghungson)
-- [Sang Cac](https://github.com/sang-20183873)
+- Crawl danh sach viec lam TopCV theo batch trang.
+- Crawl/merge JSON-LD tu trang chi tiet viec lam.
+- Chuan hoa field ve schema dung cho phan tich hoac database.
+- Trich xuat salary, metadata, skill va thong tin cong ty.
+
+## Cai dat
+
+```bash
+python -m venv .venv
+source .venv/Scripts/activate  # Git Bash/Windows
+pip install -r requirements.txt
+playwright install chromium
+```
+
+Tren PowerShell:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+playwright install chromium
+```
+
+## Crawl co ban
+
+```bash
+python crawler.py 1 10
+```
+
+Hoac chay cac batch mac dinh:
+
+```bash
+./run.sh
+```
+
+Tren PowerShell:
+
+```powershell
+.\run.ps1
+```
+
+Neu muon chi dinh Python executable:
+
+```bash
+PYTHON=/path/to/python ./run.sh
+```
+
+```powershell
+$env:PYTHON = ".\.venv\Scripts\python.exe"
+.\run.ps1
+```
+
+## Pipeline du lieu
+
+`all_jobs.json` la dataset input hien co cho cac buoc enrich/normalize.
+
+```bash
+python pipeline.py --all
+python pipeline.py --step normalize
+python pipeline.py --step extract
+python pipeline.py --step merge
+```
+
+Mot so output nhu `normalized_jobs.json`, `enriched_text.json`, `final_jobs.json`,
+`crawl_checkpoint.json`, `crawl_errors.json` va `recruit_*.json` la file generated
+nen khong commit len git.
+
+## Database
+
+Buoc load PostgreSQL doc cac bien moi truong:
+
+- `PGHOST`
+- `PGPORT`
+- `PGDATABASE`
+- `PGUSER`
+- `PGPASSWORD`
+
+```bash
+python pipeline.py --step db
+```
